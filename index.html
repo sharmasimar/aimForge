@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AimForge.io</title>
+  <meta name="description" content="High-precision browser aim trainer with advanced scenarios and customization." />
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap"
+    rel="stylesheet" />
+</head>
+
+<body>
+  <div id="app-shell">
+    <div id="ambient-layer" aria-hidden="true">
+      <div class="aurora aurora-a"></div>
+      <div class="aurora aurora-b"></div>
+      <div class="grain"></div>
+    </div>
+
+    <header id="top-nav">
+      <div class="nav-left">
+        <a href="#" id="app-logo" aria-label="AimForge home">
+          <img src="/logo.png" alt="AimForge" class="logo-icon" />
+          <div class="logo-copy">
+            <p class="logo-brand">AimForge<span>.io</span></p>
+            <p id="nav-scenario-label" class="logo-sub">Gridshot calibration</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="nav-center">
+        <div class="nav-cluster" id="quick-scenario" aria-label="Scenario quick controls">
+          <button class="quick-btn active" type="button" data-scenario="gridshot">grid</button>
+          <button class="quick-btn" type="button" data-scenario="sixshot">six</button>
+          <button class="quick-btn" type="button" data-scenario="microshot">micro</button>
+          <button class="quick-btn" type="button" data-scenario="spidershot">spider</button>
+          <button class="quick-btn" type="button" data-scenario="switchtrack">switch</button>
+        </div>
+
+        <div class="nav-cluster" id="quick-mode" aria-label="Mode quick controls">
+          <button class="quick-btn active" type="button" data-mode="time">time</button>
+          <button class="quick-btn" type="button" data-mode="targets">targets</button>
+        </div>
+
+        <div class="nav-cluster" id="quick-duration" aria-label="Duration quick controls">
+          <button class="quick-btn" type="button" data-duration="15">15</button>
+          <button class="quick-btn active" type="button" data-duration="30">30</button>
+          <button class="quick-btn" type="button" data-duration="60">60</button>
+          <button class="quick-btn" type="button" data-duration="120">120</button>
+        </div>
+
+        <div class="nav-cluster hidden" id="quick-goal" aria-label="Target goal quick controls">
+          <button class="quick-btn" type="button" data-goal="50">50</button>
+          <button class="quick-btn active" type="button" data-goal="100">100</button>
+          <button class="quick-btn" type="button" data-goal="150">150</button>
+          <button class="quick-btn" type="button" data-goal="200">200</button>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <button id="btn-open-settings" class="ghost-btn" type="button">settings</button>
+        <button id="btn-start-nav" class="primary-btn" type="button">start</button>
+      </div>
+    </header>
+
+    <main id="playfield-shell">
+      <div id="game-container" aria-label="Aim training field"></div>
+
+      <div id="crosshair" class="hidden" aria-hidden="true">
+        <span class="crosshair-dot"></span>
+      </div>
+
+      <div id="ui-layer">
+        <section id="menu-screen" class="screen interactive">
+          <div class="menu-hero">
+            <p class="overline">Reaction, precision, consistency</p>
+            <h1>Build reliable aim with intentional reps.</h1>
+            <p id="menu-scenario-description" class="hero-copy"></p>
+
+            <div class="menu-actions">
+              <button id="btn-start-main" class="primary-btn" type="button">start run</button>
+              <button id="btn-open-settings-hero" class="ghost-btn" type="button">open settings</button>
+            </div>
+
+            <p class="shortcut-line">Enter start | Space/Enter stop | S settings | R restart | Esc back</p>
+          </div>
+
+          <div class="menu-panels">
+            <article class="panel">
+              <h2>Current profile</h2>
+              <p id="profile-pill" class="profile-pill">gridshot | time 30s</p>
+              <p id="menu-best-line" class="line"></p>
+              <p id="menu-summary-line" class="line muted"></p>
+            </article>
+
+            <article class="panel">
+              <h2>Top scores</h2>
+              <div id="menu-leaderboard-list" class="list leaderboard"></div>
+            </article>
+
+            <article class="panel">
+              <h2>Recent runs</h2>
+              <div id="recent-runs-list" class="list recent"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="hud-screen" class="screen hidden" aria-live="off">
+          <div class="hud-top">
+            <div class="hud-main">
+              <div id="hud-clock" class="hud-clock">30.0</div>
+              <div class="hud-progress-shell">
+                <div id="hud-progress-bar"></div>
+              </div>
+              <div id="hud-progress-label" class="hud-progress-label">0 hits</div>
+            </div>
+
+            <div class="hud-stats">
+              <div class="hud-card">
+                <span>score</span>
+                <strong id="hud-score">0</strong>
+              </div>
+              <div class="hud-card">
+                <span>accuracy</span>
+                <strong id="hud-accuracy">100%</strong>
+              </div>
+              <div class="hud-card">
+                <span>cps</span>
+                <strong id="hud-cps">0.00</strong>
+              </div>
+              <div class="hud-card">
+                <span>streak</span>
+                <strong id="hud-streak">0</strong>
+              </div>
+              <div class="hud-card">
+                <span>reaction</span>
+                <strong id="hud-reaction">0 ms</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-bottom">
+            <p id="hud-hit-feed">ready</p>
+            <p id="hud-hint">space or enter to stop this run</p>
+          </div>
+        </section>
+
+        <section id="results-screen" class="screen interactive hidden">
+          <div class="results-shell">
+            <header class="results-header">
+              <p class="overline">Run complete</p>
+              <h2 id="res-score">0</h2>
+              <p id="res-summary-context" class="muted"></p>
+            </header>
+
+            <div class="results-grid">
+              <article class="panel">
+                <h3>Performance snapshot</h3>
+                <div class="metric-grid">
+                  <div class="metric-item">
+                    <span>accuracy</span>
+                    <strong id="res-accuracy">0%</strong>
+                  </div>
+                  <div class="metric-item">
+                    <span>cps</span>
+                    <strong id="res-cps">0.00</strong>
+                  </div>
+                  <div class="metric-item">
+                    <span>avg reaction</span>
+                    <strong id="res-avg-reaction">0 ms</strong>
+                  </div>
+                  <div class="metric-item">
+                    <span>median reaction</span>
+                    <strong id="res-median-reaction">0 ms</strong>
+                  </div>
+                  <div class="metric-item">
+                    <span>best streak</span>
+                    <strong id="res-best-streak">0</strong>
+                  </div>
+                  <div class="metric-item">
+                    <span>peak cps</span>
+                    <strong id="res-peak-cps">0.00</strong>
+                  </div>
+                </div>
+              </article>
+
+              <article class="panel">
+                <h3>Score and accuracy timeline</h3>
+                <svg id="results-chart" viewBox="0 0 640 220" preserveAspectRatio="none" aria-label="Timeline chart"></svg>
+              </article>
+
+              <article class="panel">
+                <h3>Shot map</h3>
+                <canvas id="results-heatmap" width="640" height="220" aria-label="Shot heat map"></canvas>
+              </article>
+
+              <article class="panel">
+                <h3>Leaderboard</h3>
+                <div id="leaderboard-input-area" class="input-row">
+                  <label class="field compact" for="lb-name-input">
+                    <span>Name</span>
+                    <input type="text" id="lb-name-input" maxlength="16" autocomplete="off" />
+                  </label>
+                  <button id="btn-save-score" class="ghost-btn" type="button">save score</button>
+                </div>
+                <div id="leaderboard-list" class="list leaderboard tall"></div>
+              </article>
+            </div>
+
+            <div class="results-actions">
+              <button id="btn-restart" class="primary-btn" type="button">restart</button>
+              <button id="btn-menu" class="ghost-btn" type="button">home</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <aside id="settings-drawer" class="hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="drawer-head">
+        <div>
+          <p class="overline">Configuration</p>
+          <h2 id="settings-title">Training settings</h2>
+        </div>
+        <button id="btn-close-settings" class="ghost-btn" type="button">close</button>
+      </div>
+
+      <div class="drawer-content">
+        <section class="settings-group">
+          <h3>Game profile</h3>
+          <div class="field-grid two-col">
+            <label class="field" for="set-player-name">
+              <span>Player name</span>
+              <input type="text" id="set-player-name" maxlength="16" autocomplete="off" />
+            </label>
+
+            <label class="field" for="set-scenario">
+              <span>Scenario</span>
+              <select id="set-scenario">
+                <option value="gridshot">Gridshot</option>
+                <option value="sixshot">Sixshot</option>
+                <option value="microshot">Microshot</option>
+                <option value="spidershot">Spidershot</option>
+                <option value="switchtrack">Switch Track</option>
+              </select>
+            </label>
+
+            <label class="field" for="set-session-mode">
+              <span>Session mode</span>
+              <select id="set-session-mode">
+                <option value="time">Time</option>
+                <option value="targets">Targets</option>
+              </select>
+            </label>
+
+            <label class="field" for="set-duration">
+              <span>Duration <em id="val-duration">30s</em></span>
+              <input type="range" id="set-duration" min="10" max="180" step="5" value="30" />
+            </label>
+
+            <label class="field" for="set-target-goal">
+              <span>Target goal <em id="val-target-goal">100</em></span>
+              <input type="range" id="set-target-goal" min="20" max="300" step="5" value="100" />
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-group">
+          <h3>Target behavior</h3>
+          <div class="field-grid two-col">
+            <label class="field" for="set-target-size">
+              <span>Target size <em id="val-target-size">72px</em></span>
+              <input type="range" id="set-target-size" min="16" max="120" step="1" value="72" />
+            </label>
+
+            <label class="field" for="set-active-targets">
+              <span>Active targets <em id="val-active-targets">3</em></span>
+              <input type="range" id="set-active-targets" min="1" max="10" step="1" value="3" />
+            </label>
+
+            <label class="field" for="set-target-lifetime">
+              <span>Target lifetime <em id="val-target-lifetime">off</em></span>
+              <input type="range" id="set-target-lifetime" min="0" max="3000" step="50" value="0" />
+            </label>
+
+            <label class="field" for="set-moving-targets">
+              <span>Moving targets</span>
+              <input type="checkbox" id="set-moving-targets" />
+            </label>
+
+            <label class="field" for="set-movement-speed">
+              <span>Movement speed <em id="val-movement-speed">180</em></span>
+              <input type="range" id="set-movement-speed" min="40" max="520" step="10" value="180" />
+            </label>
+
+            <label class="field" for="set-spawn-padding">
+              <span>Side padding <em id="val-spawn-padding">10%</em></span>
+              <input type="range" id="set-spawn-padding" min="4" max="24" step="1" value="10" />
+            </label>
+
+            <label class="field" for="set-miss-penalty">
+              <span>Miss penalty <em id="val-miss-penalty">140</em></span>
+              <input type="range" id="set-miss-penalty" min="0" max="600" step="10" value="140" />
+            </label>
+
+            <label class="field" for="set-score-by-reaction">
+              <span>Reaction-weighted scoring</span>
+              <input type="checkbox" id="set-score-by-reaction" checked />
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-group">
+          <h3>Visual and accessibility</h3>
+          <div class="field-grid two-col">
+            <label class="field" for="set-theme">
+              <span>Theme preset</span>
+              <select id="set-theme">
+                <option value="ember">Ember</option>
+                <option value="obsidian">Obsidian</option>
+                <option value="seafoam">Seafoam</option>
+                <option value="sandstorm">Sandstorm</option>
+                <option value="mono">Mono</option>
+              </select>
+            </label>
+
+            <label class="field" for="set-target-color">
+              <span>Target color</span>
+              <input type="color" id="set-target-color" value="#f6b73c" />
+            </label>
+
+            <label class="field" for="set-bg-start">
+              <span>Background start</span>
+              <input type="color" id="set-bg-start" value="#121314" />
+            </label>
+
+            <label class="field" for="set-bg-end">
+              <span>Background end</span>
+              <input type="color" id="set-bg-end" value="#1f1111" />
+            </label>
+
+            <label class="field" for="set-show-crosshair">
+              <span>Custom crosshair</span>
+              <input type="checkbox" id="set-show-crosshair" />
+            </label>
+
+            <label class="field" for="set-crosshair-size">
+              <span>Crosshair size <em id="val-crosshair-size">20</em></span>
+              <input type="range" id="set-crosshair-size" min="8" max="48" step="1" value="20" />
+            </label>
+
+            <label class="field" for="set-crosshair-thickness">
+              <span>Crosshair thickness <em id="val-crosshair-thickness">2</em></span>
+              <input type="range" id="set-crosshair-thickness" min="1" max="6" step="1" value="2" />
+            </label>
+
+            <label class="field" for="set-crosshair-color">
+              <span>Crosshair color</span>
+              <input type="color" id="set-crosshair-color" value="#f6b73c" />
+            </label>
+
+            <label class="field" for="set-ui-scale">
+              <span>UI scale <em id="val-ui-scale">100%</em></span>
+              <input type="range" id="set-ui-scale" min="85" max="120" step="1" value="100" />
+            </label>
+
+            <label class="field" for="set-text-scale">
+              <span>Text scale <em id="val-text-scale">100%</em></span>
+              <input type="range" id="set-text-scale" min="90" max="135" step="1" value="100" />
+            </label>
+
+            <label class="field" for="set-high-contrast">
+              <span>High contrast mode</span>
+              <input type="checkbox" id="set-high-contrast" />
+            </label>
+
+            <label class="field" for="set-reduced-motion">
+              <span>Reduce motion</span>
+              <input type="checkbox" id="set-reduced-motion" />
+            </label>
+
+            <label class="field" for="set-show-hit-feed">
+              <span>HUD hit feedback</span>
+              <input type="checkbox" id="set-show-hit-feed" checked />
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-group">
+          <h3>Audio</h3>
+          <div class="field-grid two-col">
+            <label class="field" for="set-hit-sound">
+              <span>Hit sound</span>
+              <input type="checkbox" id="set-hit-sound" checked />
+            </label>
+
+            <label class="field" for="set-miss-sound">
+              <span>Miss sound</span>
+              <input type="checkbox" id="set-miss-sound" />
+            </label>
+
+            <label class="field" for="set-volume">
+              <span>Volume <em id="val-volume">40%</em></span>
+              <input type="range" id="set-volume" min="0" max="100" step="1" value="40" />
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <div class="drawer-foot">
+        <button id="btn-reset-defaults" class="ghost-btn" type="button">reset defaults</button>
+        <button id="btn-apply-close" class="primary-btn" type="button">done</button>
+      </div>
+    </aside>
+
+    <div id="scrim" class="hidden" aria-hidden="true"></div>
+    <div id="sr-status" class="sr-only" aria-live="polite"></div>
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>

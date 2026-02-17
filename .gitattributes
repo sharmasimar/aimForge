@@ -1,0 +1,10 @@
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.svg text
+
+# Lockfiles are machine-generated but should still be tracked
+package-lock.json linguist-generated=true
